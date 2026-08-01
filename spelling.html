@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Word Practice</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+
+      background: #cdbb8c;
+      font-family: sans-serif;
+      color: #3d2f20;
+    }
+
+    .topbar {
+      height: 42px;
+
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      padding: 0 12px;
+
+      background: #5a4630;
+      color: #f4ead0;
+
+      border-bottom: 2px solid #3d2f20;
+
+      box-sizing: border-box;
+    }
+
+    .title {
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar a {
+      color: #f4ead0;
+      text-decoration: none;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .topbar a:hover { opacity: 1; }
+
+    .wrap {
+      max-width: 560px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .panel {
+      background: #5a4630;
+      color: #f4ead0;
+
+      border: 2px solid #3d2f20;
+      border-radius: 6px;
+
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      opacity: 0.8;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+
+      padding: 10px;
+
+      background: #f4ead0;
+      color: #3d2f20;
+
+      border: 2px solid #3d2f20;
+      border-radius: 4px;
+
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .row { margin-bottom: 12px; }
+    .row:last-child { margin-bottom: 0; }
+
+    .modes {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      padding: 10px 14px;
+
+      background: #6b5538;
+      color: #f4ead0;
+
+      border: 2px solid #3d2f20;
+      border-radius: 4px;
+
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+
+      cursor: pointer;
+    }
+
+    button:hover { background: #7d6543; }
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    button.active {
+      background: #cdbb8c;
+      color: #3d2f20;
+    }
+
+    .modes button { flex: 1; }
+
+    .stage {
+      min-height: 96px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: #3d2f20;
+      border: 2px solid #2a2016;
+      border-radius: 4px;
+
+      margin-bottom: 12px;
+      padding: 12px;
+    }
+
+    .word {
+      font-size: 40px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .hint {
+      font-size: 15px;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .controls button { flex: 1; }
+
+    .feedback {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .ok { color: #a8d08d; }
+    .no { color: #e8a0a0; }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      margin-top: 12px;
+      opacity: 0.85;
+    }
+
+    .bar {
+      height: 8px;
+      background: #3d2f20;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar > div {
+      height: 100%;
+      width: 0;
+      background: #cdbb8c;
+      transition: width 0.2s;
+    }
+
+    .missed {
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .missed strong {
+      display: block;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .note {
+      font-size: 12px;
+      line-height: 1.5;
+      opacity: 0.75;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="title">Word Practice</div>
+    <a href="games.html">&larr; Games</a>
+  </div>
+
+  <div class="wrap">
+
+    <div class="panel" id="setup">
+      <div class="row">
+        <label for="grade">Grade</label>
+        <select id="grade"></select>
+      </div>
+
+      <div class="row">
+        <label for="set">Word list</label>
+        <select id="set"></select>
+      </div>
+
+      <div class="row">
+        <label>How do you want to practice?</label>
+        <div class="modes">
+          <button id="mode-look" class="active">See it, then spell it</button>
+          <button id="mode-hear">Hear it, then spell it</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="start" style="width:100%">Start</button>
+      </div>
+
+      <div class="row note" id="focus"></div>
+    </div>
+
+    <div class="panel hidden" id="play">
+      <div class="stage">
+        <div class="word hidden" id="word"></div>
+        <div class="hint" id="hint">Get ready&hellip;</div>
+      </div>
+
+      <input type="text" id="answer" placeholder="Type the word" autocomplete="off"
+             autocorrect="off" autocapitalize="off" spellcheck="false" />
+
+      <div class="controls">
+        <button id="check">Check</button>
+        <button id="again">Show it again</button>
+        <button id="skip">Skip</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="stats">
+        <span id="score">0 correct</span>
+        <span id="progress">0 of 0</span>
+      </div>
+
+      <div class="bar"><div id="fill"></div></div>
+
+      <div class="controls">
+        <button id="quit">Choose a different list</button>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="missed-panel">
+      <div class="missed">
+        <strong>Words to review</strong>
+        <span id="missed"></span>
+      </div>
+    </div>
+
+    <div class="panel note" id="about">
+      Kindergarten through grade 3 use the Dolch sight word lists, which are in the public domain.
+      Grades 4 through 8 are general spelling and vocabulary lists built around the skills the
+      New Jersey Student Learning Standards call for at each grade. New Jersey does not publish an
+      official statewide word list, so these are a starting point rather than any one district's
+      curriculum.
+    </div>
+
+  </div>
+
+  <script>
+  (function () {
+    var data = null;
+    var mode = 'look';
+
+    var queue = [];      // words still to ask
+    var current = null;
+    var total = 0;
+    var correct = 0;
+    var missed = [];
+    var revealTimer = null;
+    var awaitingNext = false;
+
+    var el = {
+      grade: document.getElementById('grade'),
+      set: document.getElementById('set'),
+      focus: document.getElementById('focus'),
+      start: document.getElementById('start'),
+      setup: document.getElementById('setup'),
+      play: document.getElementById('play'),
+      word: document.getElementById('word'),
+      hint: document.getElementById('hint'),
+      answer: document.getElementById('answer'),
+      check: document.getElementById('check'),
+      again: document.getElementById('again'),
+      skip: document.getElementById('skip'),
+      quit: document.getElementById('quit'),
+      feedback: document.getElementById('feedback'),
+      score: document.getElementById('score'),
+      progress: document.getElementById('progress'),
+      fill: document.getElementById('fill'),
+      missedPanel: document.getElementById('missed-panel'),
+      missed: document.getElementById('missed'),
+      modeLook: document.getElementById('mode-look'),
+      modeHear: document.getElementById('mode-hear')
+    };
+
+    var canSpeak = 'speechSynthesis' in window;
+
+    if (!canSpeak) {
+      el.modeHear.disabled = true;
+      el.modeHear.title = 'This browser cannot read words aloud.';
+    }
+
+    // ---- loading -----------------------------------------------------------
+
+    fetch('word_lists.json')
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (json) {
+        data = json;
+        fillGrades();
+      })
+      .catch(function () {
+        el.setup.innerHTML =
+          '<div class="note">Could not load <strong>word_lists.json</strong>. ' +
+          'If you opened this file directly from disk, browsers block the request. ' +
+          'Serve the folder over HTTP instead, for example <code>python3 -m http.server</code>, ' +
+          'then open <code>http://localhost:8000/spelling.html</code>.</div>';
+      });
+
+    function fillGrades() {
+      data.grades.forEach(function (g, i) {
+        var o = document.createElement('option');
+        o.value = i;
+        o.textContent = g.label;
+        el.grade.appendChild(o);
+      });
+      fillSets();
+    }
+
+    function fillSets() {
+      var g = data.grades[el.grade.value];
+      el.set.innerHTML = '';
+
+      if (g.sets.length > 1) {
+        var all = document.createElement('option');
+        all.value = 'all';
+        all.textContent = 'All lists for this grade';
+        el.set.appendChild(all);
+      }
+
+      g.sets.forEach(function (s, i) {
+        var o = document.createElement('option');
+        o.value = i;
+        o.textContent = s.name + ' (' + s.words.length + ')';
+        el.set.appendChild(o);
+      });
+
+      el.focus.textContent = g.focus ? 'Focus: ' + g.focus : '';
+    }
+
+    el.grade.addEventListener('change', fillSets);
+
+    function selectedWords() {
+      var g = data.grades[el.grade.value];
+      if (el.set.value === 'all') {
+        return g.sets.reduce(function (acc, s) { return acc.concat(s.words); }, []);
+      }
+      return g.sets[el.set.value].words.slice();
+    }
+
+    // ---- mode --------------------------------------------------------------
+
+    el.modeLook.addEventListener('click', function () { setMode('look'); });
+    el.modeHear.addEventListener('click', function () { setMode('hear'); });
+
+    function setMode(m) {
+      mode = m;
+      el.modeLook.classList.toggle('active', m === 'look');
+      el.modeHear.classList.toggle('active', m === 'hear');
+    }
+
+    // ---- round -------------------------------------------------------------
+
+    el.start.addEventListener('click', function () {
+      var words = selectedWords();
+      if (!words.length) return;
+
+      queue = shuffle(words);
+      total = queue.length;
+      correct = 0;
+      missed = [];
+
+      el.setup.classList.add('hidden');
+      el.missedPanel.classList.add('hidden');
+      el.play.classList.remove('hidden');
+
+      updateStats();
+      nextWord();
+    });
+
+    el.quit.addEventListener('click', function () {
+      clearTimeout(revealTimer);
+      stopSpeech();
+      el.play.classList.add('hidden');
+      el.setup.classList.remove('hidden');
+    });
+
+    function shuffle(a) {
+      a = a.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function nextWord() {
+      clearTimeout(revealTimer);
+      awaitingNext = false;
+      el.feedback.textContent = '';
+      el.feedback.className = 'feedback';
+      el.answer.value = '';
+      el.answer.disabled = false;
+      el.check.textContent = 'Check';
+
+      if (!queue.length) {
+        finish();
+        return;
+      }
+
+      current = queue.shift();
+      present();
+      el.answer.focus();
+    }
+
+    function present() {
+      if (mode === 'hear') {
+        el.word.classList.add('hidden');
+        el.hint.classList.remove('hidden');
+        el.hint.textContent = 'Listen, then spell it';
+        speak(current);
+      } else {
+        el.hint.classList.add('hidden');
+        el.word.classList.remove('hidden');
+        el.word.textContent = current;
+
+        revealTimer = setTimeout(function () {
+          el.word.classList.add('hidden');
+          el.hint.classList.remove('hidden');
+          el.hint.textContent = 'Now spell it';
+        }, 2500);
+      }
+    }
+
+    el.again.addEventListener('click', function () {
+      if (awaitingNext) return;
+      present();
+      el.answer.focus();
+    });
+
+    el.skip.addEventListener('click', function () {
+      if (awaitingNext) return;
+      recordMiss();
+      showAnswer('Skipped. The word was ' + current + '.');
+    });
+
+    el.check.addEventListener('click', submit);
+
+    el.answer.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submit();
+      }
+    });
+
+    function submit() {
+      if (awaitingNext) {
+        nextWord();
+        return;
+      }
+
+      var typed = el.answer.value.trim();
+      if (!typed) return;
+
+      if (normalize(typed) === normalize(current)) {
+        correct++;
+        updateStats();
+        clearTimeout(revealTimer);
+        el.feedback.textContent = 'Correct';
+        el.feedback.className = 'feedback ok';
+        el.answer.value = '';
+        setTimeout(nextWord, 600);
+      } else {
+        recordMiss();
+        showAnswer('Not quite. The word was ' + current + '.');
+      }
+    }
+
+    // Case-insensitive, and curly apostrophes count as straight ones.
+    function normalize(s) {
+      return s.toLowerCase().replace(/’/g, "'");
+    }
+
+    function recordMiss() {
+      clearTimeout(revealTimer);
+      if (missed.indexOf(current) === -1) missed.push(current);
+      queue.push(current);           // ask it again later in the round
+      total++;
+      updateStats();
+    }
+
+    function showAnswer(msg) {
+      awaitingNext = true;
+      el.feedback.textContent = msg;
+      el.feedback.className = 'feedback no';
+      el.hint.classList.add('hidden');
+      el.word.classList.remove('hidden');
+      el.word.textContent = current;
+      el.check.textContent = 'Next word';
+      el.answer.value = '';
+      el.answer.focus();
+    }
+
+    function updateStats() {
+      el.score.textContent = correct + ' correct';
+      el.progress.textContent = correct + ' of ' + total;
+      el.fill.style.width = total ? (correct / total * 100) + '%' : '0';
+    }
+
+    function finish() {
+      current = null;
+      stopSpeech();
+      el.word.classList.add('hidden');
+      el.hint.classList.remove('hidden');
+      el.hint.textContent = 'Finished. ' + correct + ' correct.';
+      el.answer.disabled = true;
+      el.feedback.textContent = missed.length
+        ? missed.length + ' word' + (missed.length === 1 ? '' : 's') + ' needed a second try.'
+        : 'Every word correct on the first try.';
+      el.feedback.className = 'feedback ok';
+
+      if (missed.length) {
+        el.missed.textContent = missed.join(', ');
+        el.missedPanel.classList.remove('hidden');
+      }
+    }
+
+    // ---- speech ------------------------------------------------------------
+
+    function speak(word) {
+      if (!canSpeak) return;
+      stopSpeech();
+      var u = new SpeechSynthesisUtterance(word);
+      u.rate = 0.8;
+      u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if (canSpeak) window.speechSynthesis.cancel();
+    }
+  })();
+  </script>
+
+</body>
+</html>
